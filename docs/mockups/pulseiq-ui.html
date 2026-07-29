@@ -1,0 +1,1132 @@
+<title>PulseIQ — UI Mockup</title>
+<meta name="description" content="Hospital decision intelligence platform — dashboard, AI assistant, scenario simulator, and digital twin mockups">
+
+<style>
+@font-face {
+  font-family: 'Plex Sans Condensed';
+  src: local('IBM Plex Sans Condensed');
+  font-weight: 400 700;
+}
+
+:root {
+  /* Core neutrals — cool slate, biased toward the teal accent */
+  --bg: #EEF1F5;
+  --bg-raised: #FFFFFF;
+  --bg-sunken: #E2E7EE;
+  --border: #D3DAE3;
+  --border-strong: #B7C1CE;
+  --text: #17212E;
+  --text-muted: #5B6B7D;
+  --text-faint: #8A97A6;
+
+  /* Accent — teal/cyan, telemetry-flavored */
+  --accent: #0C8599;
+  --accent-strong: #086578;
+  --accent-soft: #DCEFF2;
+  --accent-contrast: #FFFFFF;
+
+  /* Semantic status — separate from accent */
+  --ok: #2F9E44;
+  --ok-soft: #E3F4E6;
+  --warn: #C98A0A;
+  --warn-soft: #FBF0DA;
+  --crit: #D9480F;
+  --crit-soft: #FBE7DD;
+
+  --shadow: 0 1px 2px rgba(23,33,46,0.06), 0 4px 16px rgba(23,33,46,0.06);
+  --radius: 6px;
+  --rail-w: 64px;
+}
+
+:root[data-theme="dark"] {
+  --bg: #0B1220;
+  --bg-raised: #131C2B;
+  --bg-sunken: #0E1622;
+  --border: #253244;
+  --border-strong: #33465D;
+  --text: #E7ECF2;
+  --text-muted: #93A2B4;
+  --text-faint: #64748A;
+
+  --accent: #35C4D9;
+  --accent-strong: #5DD3E5;
+  --accent-soft: #133440;
+  --accent-contrast: #04222A;
+
+  --ok: #4CC168;
+  --ok-soft: #12301C;
+  --warn: #E3A93B;
+  --warn-soft: #362A10;
+  --crit: #E8632F;
+  --crit-soft: #3A1B10;
+
+  --shadow: 0 1px 2px rgba(0,0,0,0.3), 0 8px 24px rgba(0,0,0,0.35);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0B1220;
+    --bg-raised: #131C2B;
+    --bg-sunken: #0E1622;
+    --border: #253244;
+    --border-strong: #33465D;
+    --text: #E7ECF2;
+    --text-muted: #93A2B4;
+    --text-faint: #64748A;
+
+    --accent: #35C4D9;
+    --accent-strong: #5DD3E5;
+    --accent-soft: #133440;
+    --accent-contrast: #04222A;
+
+    --ok: #4CC168;
+    --ok-soft: #12301C;
+    --warn: #E3A93B;
+    --warn-soft: #362A10;
+    --crit: #E8632F;
+    --crit-soft: #3A1B10;
+
+    --shadow: 0 1px 2px rgba(0,0,0,0.3), 0 8px 24px rgba(0,0,0,0.35);
+  }
+}
+
+* { box-sizing: border-box; }
+
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  font-size: 13px;
+  line-height: 1.45;
+  min-height: 100vh;
+}
+
+.mono, .num, td.num, .kpi-value, .timestamp {
+  font-family: "IBM Plex Mono", ui-monospace, "SF Mono", Menlo, monospace;
+  font-variant-numeric: tabular-nums;
+}
+
+h1, h2, h3, .label-face {
+  font-family: "Plex Sans Condensed", "Arial Narrow", Inter, sans-serif;
+  font-weight: 700;
+  text-wrap: balance;
+}
+
+/* ---------- App shell ---------- */
+.app {
+  display: grid;
+  grid-template-columns: var(--rail-w) 1fr;
+  min-height: 100vh;
+}
+
+.rail {
+  background: var(--bg-raised);
+  border-right: 1px solid var(--border);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 16px 0;
+  gap: 4px;
+  position: sticky;
+  top: 0;
+  height: 100vh;
+}
+
+.rail-logo {
+  width: 34px; height: 34px;
+  border-radius: 8px;
+  background: linear-gradient(155deg, var(--accent), var(--accent-strong));
+  display: flex; align-items: center; justify-content: center;
+  color: var(--accent-contrast);
+  font-family: "Plex Sans Condensed", sans-serif;
+  font-weight: 700;
+  font-size: 15px;
+  margin-bottom: 18px;
+  box-shadow: var(--shadow);
+}
+
+.rail-item {
+  width: 44px; height: 44px;
+  border-radius: var(--radius);
+  display: flex; align-items: center; justify-content: center;
+  color: var(--text-faint);
+  cursor: pointer;
+  position: relative;
+  border: none;
+  background: transparent;
+  transition: background .12s, color .12s;
+}
+.rail-item:hover { background: var(--bg-sunken); color: var(--text-muted); }
+.rail-item[aria-current="page"] {
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+.rail-item[aria-current="page"]::before {
+  content: "";
+  position: absolute; left: -16px; top: 8px; bottom: 8px; width: 3px;
+  background: var(--accent);
+  border-radius: 0 3px 3px 0;
+}
+.rail-item svg { width: 19px; height: 19px; }
+.rail-spacer { flex: 1; }
+
+.rail-tip {
+  position: absolute;
+  left: calc(100% + 10px);
+  top: 50%; transform: translateY(-50%);
+  background: var(--text);
+  color: var(--bg-raised);
+  padding: 5px 9px;
+  border-radius: 4px;
+  font-size: 11.5px;
+  white-space: nowrap;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity .1s;
+  z-index: 50;
+}
+.rail-item:hover .rail-tip { opacity: 1; }
+
+/* ---------- Main column ---------- */
+.main {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.topbar {
+  background: var(--bg-raised);
+  border-bottom: 1px solid var(--border);
+  padding: 10px 20px;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  position: sticky;
+  top: 0;
+  z-index: 10;
+}
+
+.topbar h1 {
+  font-size: 17px;
+  margin: 0;
+  letter-spacing: .2px;
+}
+
+.topbar-meta {
+  color: var(--text-faint);
+  font-size: 11.5px;
+}
+
+.chip-filter {
+  border: 1px solid var(--border-strong);
+  background: var(--bg-sunken);
+  color: var(--text-muted);
+  border-radius: 100px;
+  padding: 5px 11px;
+  font-size: 12px;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  cursor: pointer;
+}
+.chip-filter svg { width: 12px; height: 12px; opacity: .6; }
+
+.topbar-spacer { flex: 1; }
+
+.sync-pill {
+  display: inline-flex; align-items: center; gap: 6px;
+  font-size: 11.5px;
+  color: var(--text-faint);
+}
+.dot-live {
+  width: 6px; height: 6px; border-radius: 50%;
+  background: var(--ok);
+  box-shadow: 0 0 0 3px var(--ok-soft);
+}
+
+.avatar {
+  width: 28px; height: 28px; border-radius: 50%;
+  background: var(--accent-soft);
+  color: var(--accent);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 11px; font-weight: 700;
+  font-family: "Plex Sans Condensed", sans-serif;
+}
+
+.view {
+  padding: 20px;
+  display: none;
+  flex-direction: column;
+  gap: 18px;
+}
+.view.active { display: flex; }
+
+/* ---------- Section headers ---------- */
+.section-head {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  margin-bottom: 2px;
+}
+.section-head h2 {
+  font-size: 13px;
+  text-transform: uppercase;
+  letter-spacing: .07em;
+  color: var(--text-muted);
+  margin: 0;
+}
+.section-head .count {
+  color: var(--text-faint);
+  font-size: 11.5px;
+}
+
+/* ---------- KPI grid ---------- */
+.kpi-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 12px;
+}
+@media (max-width: 980px) { .kpi-grid { grid-template-columns: repeat(2, 1fr); } }
+
+.kpi-card {
+  background: var(--bg-raised);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 14px 16px;
+  box-shadow: var(--shadow);
+  position: relative;
+  overflow: hidden;
+}
+.kpi-card::before {
+  content: "";
+  position: absolute; left: 0; top: 0; bottom: 0; width: 3px;
+  background: var(--status, var(--border-strong));
+}
+.kpi-card.ok::before { background: var(--ok); }
+.kpi-card.warn::before { background: var(--warn); }
+.kpi-card.crit::before { background: var(--crit); }
+
+.kpi-top {
+  display: flex; justify-content: space-between; align-items: flex-start;
+  margin-bottom: 8px;
+}
+.kpi-label {
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: .06em;
+  color: var(--text-faint);
+  font-weight: 600;
+}
+.kpi-badge {
+  font-size: 10px;
+  padding: 2px 6px;
+  border-radius: 100px;
+  font-weight: 700;
+  letter-spacing: .03em;
+}
+.kpi-badge.ok { background: var(--ok-soft); color: var(--ok); }
+.kpi-badge.warn { background: var(--warn-soft); color: var(--warn); }
+.kpi-badge.crit { background: var(--crit-soft); color: var(--crit); }
+
+.kpi-value {
+  font-size: 26px;
+  font-weight: 600;
+  line-height: 1;
+  display: flex;
+  align-items: baseline;
+  gap: 5px;
+}
+.kpi-value .unit { font-size: 13px; color: var(--text-faint); font-weight: 500; }
+
+.kpi-delta {
+  margin-top: 6px;
+  font-size: 11.5px;
+  color: var(--text-faint);
+  display: flex; align-items: center; gap: 4px;
+}
+.kpi-delta.up { color: var(--crit); }
+.kpi-delta.down { color: var(--ok); }
+
+.spark {
+  margin-top: 8px;
+  width: 100%; height: 28px;
+  display: block;
+}
+
+/* ---------- Charts row ---------- */
+.grid-2 {
+  display: grid;
+  grid-template-columns: 1.4fr 1fr;
+  gap: 12px;
+  align-items: start;
+}
+.grid-3 {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 12px;
+}
+@media (max-width: 980px) { .grid-2, .grid-3 { grid-template-columns: 1fr; } }
+
+.panel {
+  background: var(--bg-raised);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  padding: 14px 16px 16px;
+}
+.panel-head {
+  display: flex; justify-content: space-between; align-items: center;
+  margin-bottom: 10px;
+}
+.panel-head h3 { font-size: 13.5px; margin: 0; }
+.panel-head .sub { font-size: 11px; color: var(--text-faint); margin-top: 1px; }
+.panel-actions { display: flex; gap: 6px; }
+.icon-btn {
+  width: 26px; height: 26px;
+  border: 1px solid var(--border);
+  background: var(--bg-sunken);
+  border-radius: 5px;
+  display: flex; align-items: center; justify-content: center;
+  color: var(--text-faint);
+  cursor: pointer;
+}
+.icon-btn svg { width: 13px; height: 13px; }
+
+.legend {
+  display: flex; gap: 14px; font-size: 11px; color: var(--text-muted); margin-top: 8px;
+  flex-wrap: wrap;
+}
+.legend span { display: inline-flex; align-items: center; gap: 5px; }
+.legend i { width: 8px; height: 8px; border-radius: 2px; display: inline-block; }
+
+/* ---------- Sankey (simplified static) ---------- */
+.sankey-wrap { overflow-x: auto; }
+
+/* ---------- Alert list ---------- */
+.alert-list { display: flex; flex-direction: column; gap: 8px; }
+.alert-row {
+  display: flex; gap: 10px; align-items: flex-start;
+  padding: 9px 10px;
+  border-radius: 5px;
+  background: var(--bg-sunken);
+  border-left: 3px solid var(--border-strong);
+}
+.alert-row.crit { border-left-color: var(--crit); background: var(--crit-soft); }
+.alert-row.warn { border-left-color: var(--warn); background: var(--warn-soft); }
+.alert-icon { flex-shrink: 0; width: 15px; height: 15px; margin-top: 1px; }
+.alert-row.crit .alert-icon { color: var(--crit); }
+.alert-row.warn .alert-icon { color: var(--warn); }
+.alert-body { flex: 1; min-width: 0; }
+.alert-title { font-weight: 600; font-size: 12.5px; }
+.alert-meta { color: var(--text-faint); font-size: 11px; margin-top: 2px; }
+
+/* ---------- Data table ---------- */
+table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+th {
+  text-align: left;
+  font-size: 10.5px;
+  text-transform: uppercase;
+  letter-spacing: .05em;
+  color: var(--text-faint);
+  font-weight: 600;
+  padding: 7px 10px;
+  border-bottom: 1px solid var(--border);
+}
+td { padding: 8px 10px; border-bottom: 1px solid var(--border); vertical-align: middle; }
+tr:last-child td { border-bottom: none; }
+td.num, th.num { text-align: right; }
+
+.bar-track {
+  width: 60px; height: 6px; border-radius: 3px; background: var(--bg-sunken);
+  overflow: hidden; display: inline-block; vertical-align: middle; margin-right: 6px;
+}
+.bar-fill { height: 100%; border-radius: 3px; background: var(--accent); }
+
+/* ---------- AI Assistant ---------- */
+.assistant-layout {
+  display: grid;
+  grid-template-columns: 260px 1fr;
+  gap: 12px;
+  height: calc(100vh - 110px);
+}
+.thread-list { display: flex; flex-direction: column; gap: 4px; overflow-y: auto; }
+.thread-item {
+  padding: 9px 10px; border-radius: 6px; cursor: pointer;
+  border: 1px solid transparent;
+}
+.thread-item.active { background: var(--accent-soft); border-color: var(--accent); }
+.thread-item .t-title { font-size: 12px; font-weight: 600; }
+.thread-item .t-meta { font-size: 10.5px; color: var(--text-faint); margin-top: 2px; }
+
+.chat-panel { display: flex; flex-direction: column; }
+.chat-scroll {
+  flex: 1; overflow-y: auto; display: flex; flex-direction: column; gap: 16px;
+  padding: 4px 4px 8px;
+}
+.msg { display: flex; gap: 10px; max-width: 640px; }
+.msg.user { align-self: flex-end; flex-direction: row-reverse; }
+.msg-avatar {
+  width: 26px; height: 26px; border-radius: 50%; flex-shrink: 0;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 10px; font-weight: 700;
+}
+.msg.assistant .msg-avatar { background: var(--accent); color: var(--accent-contrast); }
+.msg.user .msg-avatar { background: var(--bg-sunken); color: var(--text-muted); }
+.msg-bubble {
+  padding: 10px 13px; border-radius: 10px; font-size: 13px;
+  background: var(--bg-sunken);
+}
+.msg.user .msg-bubble { background: var(--accent-soft); }
+.msg.assistant .msg-bubble { background: var(--bg-raised); border: 1px solid var(--border); }
+
+.cause-list { margin-top: 10px; display: flex; flex-direction: column; gap: 6px; }
+.cause-row { display: flex; align-items: center; gap: 8px; font-size: 12px; }
+.cause-bar-track { flex: 1; height: 5px; background: var(--bg-sunken); border-radius: 3px; overflow: hidden; }
+.cause-bar-fill { height: 100%; background: var(--accent); border-radius: 3px; }
+.cause-pct { font-size: 11px; color: var(--text-faint); width: 32px; text-align: right; }
+
+.rec-list { margin-top: 10px; display: flex; flex-direction: column; gap: 6px; }
+.rec-row {
+  display: flex; justify-content: space-between; align-items: center;
+  padding: 8px 10px; background: var(--bg-sunken); border-radius: 6px; font-size: 12px;
+}
+.rec-text { flex: 1; }
+.rec-tag { font-size: 10.5px; color: var(--text-faint); margin-top: 2px; }
+.rec-actions { display: flex; gap: 5px; }
+.btn-sm {
+  font-size: 11px; padding: 4px 9px; border-radius: 4px; border: 1px solid var(--border-strong);
+  background: var(--bg-raised); color: var(--text-muted); cursor: pointer;
+}
+.btn-sm.primary { background: var(--accent); border-color: var(--accent); color: var(--accent-contrast); }
+
+.citation {
+  display: inline-flex; align-items: center; gap: 3px;
+  font-size: 10.5px; color: var(--accent); background: var(--accent-soft);
+  padding: 1px 6px; border-radius: 100px; margin-left: 4px;
+}
+
+.chat-input-row {
+  display: flex; gap: 8px; margin-top: 10px;
+  border: 1px solid var(--border-strong);
+  border-radius: 10px;
+  background: var(--bg-raised);
+  padding: 8px 8px 8px 14px;
+  align-items: center;
+}
+.chat-input-row input {
+  flex: 1; border: none; background: transparent; outline: none;
+  font-size: 13px; color: var(--text); font-family: inherit;
+}
+.send-btn {
+  width: 30px; height: 30px; border-radius: 8px; border: none;
+  background: var(--accent); color: var(--accent-contrast);
+  display: flex; align-items: center; justify-content: center; cursor: pointer;
+  flex-shrink: 0;
+}
+.suggestion-row { display: flex; gap: 6px; margin-top: 8px; flex-wrap: wrap; }
+.suggestion-chip {
+  font-size: 11px; padding: 5px 10px; border-radius: 100px;
+  border: 1px dashed var(--border-strong); color: var(--text-muted);
+  background: transparent; cursor: pointer;
+}
+
+/* ---------- Scenario Simulator ---------- */
+.sim-layout { display: grid; grid-template-columns: 300px 1fr; gap: 14px; }
+.sim-control-group { margin-bottom: 16px; }
+.sim-control-group h4 {
+  font-size: 10.5px; text-transform: uppercase; letter-spacing: .06em;
+  color: var(--text-faint); margin: 0 0 8px; font-weight: 700;
+}
+.slider-row { margin-bottom: 12px; }
+.slider-label {
+  display: flex; justify-content: space-between; font-size: 12px; margin-bottom: 5px;
+}
+.slider-label .val { color: var(--accent); font-weight: 600; }
+input[type="range"] {
+  width: 100%; accent-color: var(--accent); height: 4px;
+}
+.template-btn {
+  width: 100%; text-align: left; padding: 8px 10px; margin-bottom: 6px;
+  border: 1px solid var(--border); border-radius: 6px; background: var(--bg-sunken);
+  font-size: 12px; color: var(--text-muted); cursor: pointer;
+}
+.template-btn.active { border-color: var(--accent); background: var(--accent-soft); color: var(--accent); font-weight: 600; }
+
+.run-btn {
+  width: 100%; padding: 10px; border-radius: 7px; border: none;
+  background: var(--accent); color: var(--accent-contrast); font-weight: 600;
+  font-size: 13px; cursor: pointer; margin-top: 6px;
+  display: flex; align-items: center; justify-content: center; gap: 7px;
+}
+
+.compare-table td, .compare-table th { font-size: 12.5px; }
+.delta-good { color: var(--ok); font-weight: 600; }
+.delta-bad { color: var(--crit); font-weight: 600; }
+
+.ci-note { font-size: 10.5px; color: var(--text-faint); }
+
+/* ---------- Digital Twin ---------- */
+.twin-layout { display: grid; grid-template-columns: 1fr 280px; gap: 14px; }
+.floorplan {
+  background: var(--bg-sunken);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 16px;
+  min-height: 480px;
+  position: relative;
+}
+.fp-dept {
+  position: absolute;
+  border-radius: 6px;
+  border: 1px solid var(--border-strong);
+  padding: 8px 10px;
+  font-size: 11px;
+}
+.fp-dept .fp-name { font-weight: 700; font-size: 11.5px; }
+.fp-dept .fp-occ { font-family: "IBM Plex Mono", monospace; font-size: 15px; margin-top: 2px; }
+.fp-dept.ok { background: var(--ok-soft); border-color: var(--ok); }
+.fp-dept.warn { background: var(--warn-soft); border-color: var(--warn); }
+.fp-dept.crit { background: var(--crit-soft); border-color: var(--crit); }
+
+.timeline-scrub {
+  display: flex; align-items: center; gap: 10px; margin-top: 12px;
+  background: var(--bg-raised); border: 1px solid var(--border);
+  border-radius: 8px; padding: 10px 14px;
+}
+.timeline-track {
+  flex: 1; height: 4px; background: var(--bg-sunken); border-radius: 2px; position: relative;
+}
+.timeline-fill { position: absolute; left: 0; top: 0; bottom: 0; background: var(--accent); border-radius: 2px; }
+.timeline-marker {
+  position: absolute; top: -4px; width: 3px; height: 12px; background: var(--crit); border-radius: 1px;
+}
+.play-btn {
+  width: 30px; height: 30px; border-radius: 50%; border: none;
+  background: var(--accent); color: var(--accent-contrast);
+  display: flex; align-items: center; justify-content: center; cursor: pointer;
+}
+
+.twin-side .panel { margin-bottom: 12px; }
+
+/* ---------- utility ---------- */
+svg { display: block; }
+::-webkit-scrollbar { width: 8px; height: 8px; }
+::-webkit-scrollbar-thumb { background: var(--border-strong); border-radius: 4px; }
+::-webkit-scrollbar-track { background: transparent; }
+
+@media (prefers-reduced-motion: reduce) {
+  * { transition: none !important; animation: none !important; }
+}
+</style>
+
+<div class="app">
+  <!-- ============ ICON RAIL ============ -->
+  <nav class="rail" aria-label="Modules">
+    <div class="rail-logo">P</div>
+
+    <button class="rail-item" aria-current="page" data-view="dashboard">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></svg>
+      <span class="rail-tip">Dashboard</span>
+    </button>
+    <button class="rail-item" data-view="flow">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 6h5a3 3 0 013 3v6a3 3 0 003 3h5"/><circle cx="4" cy="6" r="1.6" fill="currentColor" stroke="none"/><circle cx="20" cy="18" r="1.6" fill="currentColor" stroke="none"/></svg>
+      <span class="rail-tip">Patient Flow</span>
+    </button>
+    <button class="rail-item" data-view="predict">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 17l5-6 4 4 6-8 3 3"/></svg>
+      <span class="rail-tip">Predictive Analytics</span>
+    </button>
+    <button class="rail-item" data-view="optimize">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="8"/><path d="M12 8v4l3 2"/></svg>
+      <span class="rail-tip">Resource Optimization</span>
+    </button>
+    <button class="rail-item" data-view="assistant">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 4h16v11H8l-4 4V4z"/><circle cx="9" cy="9.5" r="1" fill="currentColor" stroke="none"/><circle cx="12.5" cy="9.5" r="1" fill="currentColor" stroke="none"/><circle cx="16" cy="9.5" r="1" fill="currentColor" stroke="none"/></svg>
+      <span class="rail-tip">AI Assistant</span>
+    </button>
+    <button class="rail-item" data-view="simulator">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 20V10M10 20V4M16 20v-7M22 20v-3" stroke-linecap="round"/></svg>
+      <span class="rail-tip">Scenario Simulator</span>
+    </button>
+    <button class="rail-item" data-view="xai">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 12s3.5-6 9-6 9 6 9 6-3.5 6-9 6-9-6-9-6z"/><circle cx="12" cy="12" r="2.5"/></svg>
+      <span class="rail-tip">Explainable AI</span>
+    </button>
+    <button class="rail-item" data-view="twin">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="4" width="8" height="8" rx="1"/><rect x="13" y="4" width="8" height="8" rx="1"/><rect x="3" y="14" width="8" height="6" rx="1"/><rect x="13" y="14" width="8" height="6" rx="1"/></svg>
+      <span class="rail-tip">Digital Twin</span>
+    </button>
+
+    <div class="rail-spacer"></div>
+    <button class="rail-item" data-view="dashboard">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="3.2"/><path d="M19.4 15a1.7 1.7 0 00.34 1.87l.06.06a2 2 0 11-2.83 2.83l-.06-.06a1.7 1.7 0 00-1.87-.34 1.7 1.7 0 00-1.04 1.56V21a2 2 0 11-4 0v-.09A1.7 1.7 0 009 19.35a1.7 1.7 0 00-1.87.34l-.06.06a2 2 0 11-2.83-2.83l.06-.06A1.7 1.7 0 004.65 15a1.7 1.7 0 00-1.56-1.04H3a2 2 0 110-4h.09A1.7 1.7 0 004.65 9a1.7 1.7 0 00-.34-1.87l-.06-.06a2 2 0 112.83-2.83l.06.06A1.7 1.7 0 009 4.65a1.7 1.7 0 001.04-1.56V3a2 2 0 114 0v.09A1.7 1.7 0 0015 4.65a1.7 1.7 0 001.87.34l.06-.06a2 2 0 112.83 2.83l-.06.06A1.7 1.7 0 0019.35 9a1.7 1.7 0 001.56 1.04H21a2 2 0 110 4h-.09a1.7 1.7 0 00-1.51 1z"/></svg>
+      <span class="rail-tip">Settings</span>
+    </button>
+  </nav>
+
+  <div class="main">
+
+    <!-- ============ TOP BAR ============ -->
+    <header class="topbar">
+      <h1 id="page-title">Hospital Operations Dashboard</h1>
+      <span class="topbar-meta">Riverside Memorial · All Departments</span>
+      <div class="chip-filter">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M8 3v4M16 3v4M3 10h18"/></svg>
+        Today
+      </div>
+      <div class="chip-filter">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 6h16M7 12h10M10 18h4"/></svg>
+        All Departments
+      </div>
+      <div class="topbar-spacer"></div>
+      <div class="sync-pill"><span class="dot-live"></span> Live · synced 12s ago</div>
+      <div class="avatar">OM</div>
+    </header>
+
+    <!-- ============================================================ -->
+    <!-- VIEW: DASHBOARD -->
+    <!-- ============================================================ -->
+    <section class="view active" id="view-dashboard">
+
+      <div class="kpi-grid">
+        <div class="kpi-card warn">
+          <div class="kpi-top"><span class="kpi-label">Admissions Today</span><span class="kpi-badge warn">+24%</span></div>
+          <div class="kpi-value">142 <span class="unit">pts</span></div>
+          <div class="kpi-delta up">↑ vs 30-day avg of 114</div>
+          <svg class="spark" viewBox="0 0 200 28" preserveAspectRatio="none"><polyline points="0,20 25,18 50,21 75,14 100,16 125,9 150,11 175,5 200,3" fill="none" stroke="var(--warn)" stroke-width="2"/></svg>
+        </div>
+        <div class="kpi-card crit">
+          <div class="kpi-top"><span class="kpi-label">Bed Occupancy</span><span class="kpi-badge crit">Critical</span></div>
+          <div class="kpi-value">94.2 <span class="unit">%</span></div>
+          <div class="kpi-delta up">↑ 6pp since 6am</div>
+          <svg class="spark" viewBox="0 0 200 28" preserveAspectRatio="none"><polyline points="0,22 25,20 50,17 75,15 100,13 125,10 150,8 175,5 200,3" fill="none" stroke="var(--crit)" stroke-width="2"/></svg>
+        </div>
+        <div class="kpi-card crit">
+          <div class="kpi-top"><span class="kpi-label">ICU Occupancy</span><span class="kpi-badge crit">Critical</span></div>
+          <div class="kpi-value">91.0 <span class="unit">%</span></div>
+          <div class="kpi-delta up">↑ 2 transfers pending</div>
+          <svg class="spark" viewBox="0 0 200 28" preserveAspectRatio="none"><polyline points="0,18 25,17 50,19 75,12 100,14 125,8 150,6 175,7 200,4" fill="none" stroke="var(--crit)" stroke-width="2"/></svg>
+        </div>
+        <div class="kpi-card warn">
+          <div class="kpi-top"><span class="kpi-label">Avg Wait Time</span><span class="kpi-badge warn">Elevated</span></div>
+          <div class="kpi-value">67 <span class="unit">min</span></div>
+          <div class="kpi-delta up">↑ 20min vs yesterday</div>
+          <svg class="spark" viewBox="0 0 200 28" preserveAspectRatio="none"><polyline points="0,20 25,19 50,15 75,17 100,12 125,13 150,9 175,10 200,5" fill="none" stroke="var(--warn)" stroke-width="2"/></svg>
+        </div>
+        <div class="kpi-card ok">
+          <div class="kpi-top"><span class="kpi-label">Avg Length of Stay</span><span class="kpi-badge ok">On target</span></div>
+          <div class="kpi-value">4.1 <span class="unit">days</span></div>
+          <div class="kpi-delta down">↓ 0.2d vs benchmark</div>
+          <svg class="spark" viewBox="0 0 200 28" preserveAspectRatio="none"><polyline points="0,10 25,12 50,9 75,14 100,11 125,15 150,12 175,16 200,14" fill="none" stroke="var(--ok)" stroke-width="2"/></svg>
+        </div>
+        <div class="kpi-card ok">
+          <div class="kpi-top"><span class="kpi-label">Doctor Utilization</span><span class="kpi-badge ok">Balanced</span></div>
+          <div class="kpi-value">78 <span class="unit">%</span></div>
+          <div class="kpi-delta">→ within target range</div>
+          <svg class="spark" viewBox="0 0 200 28" preserveAspectRatio="none"><polyline points="0,14 25,13 50,15 75,12 100,14 125,13 150,12 175,14 200,13" fill="none" stroke="var(--ok)" stroke-width="2"/></svg>
+        </div>
+        <div class="kpi-card ok">
+          <div class="kpi-top"><span class="kpi-label">30-Day Readmission</span><span class="kpi-badge ok">Below Nat'l</span></div>
+          <div class="kpi-value">12.4 <span class="unit">%</span></div>
+          <div class="kpi-delta down">↓ vs 15.6% benchmark</div>
+          <svg class="spark" viewBox="0 0 200 28" preserveAspectRatio="none"><polyline points="0,10 25,11 50,10 75,12 100,11 125,13 150,12 175,11 200,10" fill="none" stroke="var(--ok)" stroke-width="2"/></svg>
+        </div>
+        <div class="kpi-card warn">
+          <div class="kpi-top"><span class="kpi-label">ED Left w/o Being Seen</span><span class="kpi-badge warn">2.3%</span></div>
+          <div class="kpi-value">2.3 <span class="unit">%</span></div>
+          <div class="kpi-delta up">↑ above 2% threshold</div>
+          <svg class="spark" viewBox="0 0 200 28" preserveAspectRatio="none"><polyline points="0,20 25,18 50,19 75,15 100,17 125,12 150,14 175,10 200,8" fill="none" stroke="var(--warn)" stroke-width="2"/></svg>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div class="panel">
+          <div class="panel-head">
+            <div><h3>Admissions Trend</h3><div class="sub">Hourly · with 80% forecast band</div></div>
+            <div class="panel-actions">
+              <button class="icon-btn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 15h16M4 9h16"/></svg></button>
+              <button class="icon-btn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3v13m0 0l-4-4m4 4l4-4M5 21h14"/></svg></button>
+            </div>
+          </div>
+          <svg viewBox="0 0 560 180" width="100%" height="180">
+            <line x1="0" y1="40" x2="560" y2="40" stroke="var(--border)" stroke-width="1"/>
+            <line x1="0" y1="90" x2="560" y2="90" stroke="var(--border)" stroke-width="1"/>
+            <line x1="0" y1="140" x2="560" y2="140" stroke="var(--border)" stroke-width="1"/>
+            <!-- forecast band -->
+            <polygon points="330,95 370,88 410,80 450,70 490,58 530,50 560,44 560,70 530,78 490,86 450,98 410,108 370,116 330,120" fill="var(--accent)" opacity="0.12"/>
+            <!-- actual -->
+            <polyline points="0,130 40,120 80,125 120,110 160,115 200,100 240,105 280,95 330,105" fill="none" stroke="var(--text-muted)" stroke-width="2"/>
+            <!-- forecast line -->
+            <polyline points="330,105 370,100 410,92 450,84 490,70 530,62 560,55" fill="none" stroke="var(--accent)" stroke-width="2" stroke-dasharray="5 4"/>
+            <circle cx="330" cy="105" r="3.5" fill="var(--text-muted)"/>
+            <text x="335" y="20" font-size="10" fill="var(--text-faint)" font-family="Inter">now →</text>
+          </svg>
+          <div class="legend">
+            <span><i style="background:var(--text-muted)"></i>Actual</span>
+            <span><i style="background:var(--accent)"></i>Forecast (Prophet + LSTM)</span>
+            <span><i style="background:var(--accent); opacity:.3"></i>80% confidence band</span>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-head"><div><h3>Active Alerts</h3><div class="sub">3 requiring attention</div></div></div>
+          <div class="alert-list">
+            <div class="alert-row crit">
+              <svg class="alert-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 9v4m0 4h.01M10.3 3.86L1.8 18a2 2 0 001.7 3h16.98a2 2 0 001.75-3L13.7 3.86a2 2 0 00-3.4 0z"/></svg>
+              <div class="alert-body">
+                <div class="alert-title">ICU predicted to exceed 90% within 6h</div>
+                <div class="alert-meta">SHAP: +3 unplanned transfers, +staffing gap · 2 min ago</div>
+              </div>
+            </div>
+            <div class="alert-row crit">
+              <svg class="alert-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 9v4m0 4h.01M10.3 3.86L1.8 18a2 2 0 001.7 3h16.98a2 2 0 001.75-3L13.7 3.86a2 2 0 00-3.4 0z"/></svg>
+              <div class="alert-body">
+                <div class="alert-title">Orthopedic ward at 100% capacity</div>
+                <div class="alert-meta">Bottleneck recurring · Mondays 2–4pm pattern · 8 min ago</div>
+              </div>
+            </div>
+            <div class="alert-row warn">
+              <svg class="alert-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 9v4m0 4h.01M10.3 3.86L1.8 18a2 2 0 001.7 3h16.98a2 2 0 001.75-3L13.7 3.86a2 2 0 00-3.4 0z"/></svg>
+              <div class="alert-body">
+                <div class="alert-title">ED nursing staff 15% below target</div>
+                <div class="alert-meta">Float pool has 3 available · 14 min ago</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div class="panel sankey-wrap">
+          <div class="panel-head"><div><h3>Patient Flow — Arrival to Discharge</h3><div class="sub">Volume-weighted, last 24h</div></div></div>
+          <svg viewBox="0 0 700 220" width="100%" height="220" style="min-width:600px">
+            <!-- nodes -->
+            <g font-family="Inter" font-size="10.5" fill="var(--text-muted)">
+              <rect x="10" y="90" width="10" height="60" fill="var(--accent)"/>
+              <text x="26" y="115">Arrival</text>
+              <text x="26" y="128" fill="var(--text-faint)" font-size="9">248</text>
+
+              <rect x="150" y="60" width="10" height="120" fill="var(--accent)"/>
+              <text x="166" y="115">Triage</text>
+
+              <rect x="330" y="20" width="10" height="45" fill="var(--ok)"/>
+              <text x="346" y="40">Medical</text>
+              <rect x="330" y="75" width="10" height="30" fill="var(--crit)"/>
+              <text x="346" y="93" fill="var(--crit)">Ortho (full)</text>
+              <rect x="330" y="115" width="10" height="50" fill="var(--warn)"/>
+              <text x="346" y="138">Surgical</text>
+              <rect x="330" y="175" width="10" height="25" fill="var(--text-faint)"/>
+              <text x="346" y="190">ICU</text>
+
+              <rect x="560" y="60" width="10" height="120" fill="var(--ok)"/>
+              <text x="576" y="115">Discharge</text>
+            </g>
+            <!-- flows -->
+            <path d="M20,95 C 90,95 90,65 150,65" fill="none" stroke="var(--accent)" stroke-width="10" opacity="0.28"/>
+            <path d="M20,120 C 90,120 90,120 150,120" fill="none" stroke="var(--accent)" stroke-width="16" opacity="0.28"/>
+            <path d="M20,145 C 90,145 90,165 150,165" fill="none" stroke="var(--accent)" stroke-width="8" opacity="0.28"/>
+
+            <path d="M160,70 C 240,70 240,40 330,40" fill="none" stroke="var(--ok)" stroke-width="9" opacity="0.3"/>
+            <path d="M160,110 C 240,110 240,88 330,88" fill="none" stroke="var(--crit)" stroke-width="7" opacity="0.35"/>
+            <path d="M160,135 C 240,135 240,138 330,138" fill="none" stroke="var(--warn)" stroke-width="10" opacity="0.3"/>
+            <path d="M160,165 C 240,165 240,185 330,185" fill="none" stroke="var(--text-faint)" stroke-width="5" opacity="0.3"/>
+
+            <path d="M340,42 C 450,42 450,90 560,90" fill="none" stroke="var(--ok)" stroke-width="9" opacity="0.3"/>
+            <path d="M340,90 C 450,90 450,110 560,110" fill="none" stroke="var(--crit)" stroke-width="7" opacity="0.35"/>
+            <path d="M340,138 C 450,138 450,130 560,130" fill="none" stroke="var(--warn)" stroke-width="10" opacity="0.3"/>
+            <path d="M340,185 C 450,185 450,150 560,150" fill="none" stroke="var(--text-faint)" stroke-width="5" opacity="0.3"/>
+          </svg>
+        </div>
+
+        <div class="panel">
+          <div class="panel-head"><div><h3>Department Performance</h3><div class="sub">Throughput vs. wait time</div></div></div>
+          <table>
+            <thead><tr><th>Dept</th><th class="num">Occ.</th><th class="num">Wait</th><th class="num">LOS</th></tr></thead>
+            <tbody>
+              <tr><td>Emergency</td><td class="num"><span class="bar-track"><span class="bar-fill" style="width:88%;background:var(--crit)"></span></span></td><td class="num">67m</td><td class="num">—</td></tr>
+              <tr><td>ICU</td><td class="num"><span class="bar-track"><span class="bar-fill" style="width:91%;background:var(--crit)"></span></span></td><td class="num">—</td><td class="num">5.2d</td></tr>
+              <tr><td>Orthopedic</td><td class="num"><span class="bar-track"><span class="bar-fill" style="width:100%;background:var(--crit)"></span></span></td><td class="num">—</td><td class="num">4.8d</td></tr>
+              <tr><td>Surgical</td><td class="num"><span class="bar-track"><span class="bar-fill" style="width:74%;background:var(--warn)"></span></span></td><td class="num">—</td><td class="num">3.9d</td></tr>
+              <tr><td>Medical</td><td class="num"><span class="bar-track"><span class="bar-fill" style="width:61%;background:var(--ok)"></span></span></td><td class="num">—</td><td class="num">3.1d</td></tr>
+              <tr><td>Pediatric</td><td class="num"><span class="bar-track"><span class="bar-fill" style="width:48%;background:var(--ok)"></span></span></td><td class="num">—</td><td class="num">2.4d</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================================================ -->
+    <!-- VIEW: AI ASSISTANT -->
+    <!-- ============================================================ -->
+    <section class="view" id="view-assistant">
+      <div class="assistant-layout">
+        <div class="panel thread-list">
+          <div class="thread-item active">
+            <div class="t-title">Why is ICU at 93%?</div>
+            <div class="t-meta">Active · 2 min ago</div>
+          </div>
+          <div class="thread-item">
+            <div class="t-title">Discharge protocol — pneumonia</div>
+            <div class="t-meta">Yesterday, 4:12pm</div>
+          </div>
+          <div class="thread-item">
+            <div class="t-title">Compare this Monday vs last</div>
+            <div class="t-meta">Yesterday, 11:03am</div>
+          </div>
+          <div class="thread-item">
+            <div class="t-title">Night shift staffing recommendation</div>
+            <div class="t-meta">2 days ago</div>
+          </div>
+        </div>
+
+        <div class="panel chat-panel">
+          <div class="chat-scroll">
+            <div class="msg user">
+              <div class="msg-avatar">OM</div>
+              <div class="msg-bubble">Why is the ICU at 93% right now?</div>
+            </div>
+
+            <div class="msg assistant">
+              <div class="msg-avatar">AI</div>
+              <div class="msg-bubble" style="max-width:520px">
+                ICU occupancy is elevated due to three compounding factors, ranked by impact
+                <span class="citation">SOP-114</span>:
+
+                <div class="cause-list">
+                  <div class="cause-row"><span style="width:150px">Admissions +24% above avg</span><span class="cause-bar-track"><span class="cause-bar-fill" style="width:35%"></span></span><span class="cause-pct">35%</span></div>
+                  <div class="cause-row"><span style="width:150px">Orthopedic ward at 100%</span><span class="cause-bar-track"><span class="cause-bar-fill" style="width:28%"></span></span><span class="cause-pct">28%</span></div>
+                  <div class="cause-row"><span style="width:150px">4 transfers backlogged</span><span class="cause-bar-track"><span class="cause-bar-fill" style="width:22%"></span></span><span class="cause-pct">22%</span></div>
+                  <div class="cause-row"><span style="width:150px">Nursing 15% below target</span><span class="cause-bar-track"><span class="cause-bar-fill" style="width:15%"></span></span><span class="cause-pct">15%</span></div>
+                </div>
+
+                <div class="rec-list">
+                  <div class="rec-row">
+                    <div><div class="rec-text">Deploy 3 nurses from float pool</div><div class="rec-tag">↓ wait ~18min · $1,200/shift</div></div>
+                    <div class="rec-actions"><button class="btn-sm">Simulate</button><button class="btn-sm primary">Approve</button></div>
+                  </div>
+                  <div class="rec-row">
+                    <div><div class="rec-text">Expedite 5 discharge-ready patients, Ortho</div><div class="rec-tag">Frees 5 beds within 2h · no cost</div></div>
+                    <div class="rec-actions"><button class="btn-sm">Simulate</button><button class="btn-sm primary">Approve</button></div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="msg user">
+              <div class="msg-avatar">OM</div>
+              <div class="msg-bubble">What's our discharge protocol for pneumonia patients?</div>
+            </div>
+            <div class="msg assistant">
+              <div class="msg-avatar">AI</div>
+              <div class="msg-bubble" style="max-width:520px">
+                Per the Pulmonary Discharge SOP <span class="citation">PNA-DC-03</span>, patients qualify for discharge when: afebrile 24h, SpO₂ ≥ 92% on room air, and oral antibiotics tolerated for 24h. Last updated Mar 2026.
+              </div>
+            </div>
+          </div>
+
+          <div class="suggestion-row">
+            <button class="suggestion-chip">Run this in the simulator</button>
+            <button class="suggestion-chip">Show me the SHAP breakdown</button>
+            <button class="suggestion-chip">Compare to last Tuesday</button>
+          </div>
+          <div class="chat-input-row">
+            <input type="text" placeholder="Ask about staffing, capacity, flow, or policy…" />
+            <button class="send-btn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 12l16-7-6 16-2-7-8-2z"/></svg></button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================================================ -->
+    <!-- VIEW: SCENARIO SIMULATOR -->
+    <!-- ============================================================ -->
+    <section class="view" id="view-simulator">
+      <div class="sim-layout">
+        <div class="panel">
+          <div class="sim-control-group">
+            <h4>Templates</h4>
+            <button class="template-btn active">Flu Season Surge</button>
+            <button class="template-btn">Mass Casualty Event</button>
+            <button class="template-btn">Ward Closure</button>
+            <button class="template-btn">Budget Cut</button>
+          </div>
+
+          <div class="sim-control-group">
+            <h4>Demand</h4>
+            <div class="slider-row">
+              <div class="slider-label"><span>Respiratory admissions</span><span class="val">+30%</span></div>
+              <input type="range" value="30" min="-50" max="50">
+            </div>
+            <div class="slider-row">
+              <div class="slider-label"><span>ED volume</span><span class="val">+20%</span></div>
+              <input type="range" value="20" min="-50" max="50">
+            </div>
+          </div>
+
+          <div class="sim-control-group">
+            <h4>Staffing</h4>
+            <div class="slider-row">
+              <div class="slider-label"><span>Additional nurses</span><span class="val">+10</span></div>
+              <input type="range" value="40" min="-50" max="50">
+            </div>
+          </div>
+
+          <div class="sim-control-group">
+            <h4>Capacity</h4>
+            <div class="slider-row">
+              <div class="slider-label"><span>ICU beds</span><span class="val">+0</span></div>
+              <input type="range" value="0" min="-50" max="50">
+            </div>
+          </div>
+
+          <button class="run-btn">
+            <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 3l14 9-14 9V3z"/></svg>
+            Run Simulation (1,000 iter.)
+          </button>
+        </div>
+
+        <div style="display:flex; flex-direction:column; gap:12px;">
+          <div class="panel">
+            <div class="panel-head">
+              <div><h3>Scenario Comparison</h3><div class="sub">Flu Surge vs. Flu Surge + 10 Nurses · 1,000 Monte Carlo runs</div></div>
+            </div>
+            <table class="compare-table">
+              <thead><tr><th>Metric</th><th class="num">Baseline</th><th class="num">Scenario A</th><th class="num">Scenario B</th><th class="num">95% CI (B)</th></tr></thead>
+              <tbody>
+                <tr><td>Avg ED wait</td><td class="num">47 min</td><td class="num">58 min</td><td class="num delta-good">38 min</td><td class="num ci-note">[35, 42]</td></tr>
+                <tr><td>Bed occupancy</td><td class="num">88%</td><td class="num delta-bad">96%</td><td class="num delta-good">79%</td><td class="num ci-note">[76, 82]</td></tr>
+                <tr><td>ICU occupancy</td><td class="num">91%</td><td class="num delta-bad">98%</td><td class="num delta-good">82%</td><td class="num ci-note">[78, 86]</td></tr>
+                <tr><td>Throughput / day</td><td class="num">142</td><td class="num">151</td><td class="num delta-good">168</td><td class="num ci-note">[161, 175]</td></tr>
+                <tr><td>Staffing cost / day</td><td class="num">$84K</td><td class="num">$84K</td><td class="num delta-bad">$91K</td><td class="num ci-note">[88K, 94K]</td></tr>
+                <tr><td>Boarding hours / day</td><td class="num">312</td><td class="num delta-bad">380</td><td class="num delta-good">198</td><td class="num ci-note">[180, 220]</td></tr>
+              </tbody>
+            </table>
+          </div>
+
+          <div class="panel">
+            <div class="panel-head"><div><h3>Executive Summary</h3><div class="sub">Auto-generated by fine-tuned assistant</div></div></div>
+            <p style="margin:0; font-size:12.5px; color:var(--text-muted); line-height:1.6;">
+              Scenario B (flu surge + 10 float nurses) reduces average ED wait time by 19% and cuts boarding hours by 37% relative to baseline, at an incremental staffing cost of roughly $7,000/day. Scenario A — the surge without additional staffing — pushes ICU occupancy to 98% and is not recommended without a parallel diversion policy. Scenario B is the recommended response if the surge materializes as forecast.
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================================================ -->
+    <!-- VIEW: DIGITAL TWIN -->
+    <!-- ============================================================ -->
+    <section class="view" id="view-twin">
+      <div class="twin-layout">
+        <div class="panel" style="padding:0; overflow:hidden;">
+          <div class="panel-head" style="padding:14px 16px 0;"><div><h3>Floor Plan — Building A</h3><div class="sub">Live · synced 3 min ago</div></div></div>
+          <div class="floorplan" style="margin:14px 16px 16px; min-height:420px;">
+            <div class="fp-dept crit" style="top:20px; left:20px; width:160px;">
+              <div class="fp-name">ICU</div>
+              <div class="fp-occ">91%</div>
+              <div style="color:var(--text-faint)">18/20 beds</div>
+            </div>
+            <div class="fp-dept crit" style="top:20px; left:200px; width:180px;">
+              <div class="fp-name">Orthopedic Ward</div>
+              <div class="fp-occ">100%</div>
+              <div style="color:var(--text-faint)">32/32 beds</div>
+            </div>
+            <div class="fp-dept warn" style="top:20px; left:400px; width:160px;">
+              <div class="fp-name">Surgical Ward</div>
+              <div class="fp-occ">74%</div>
+              <div style="color:var(--text-faint)">37/50 beds</div>
+            </div>
+            <div class="fp-dept ok" style="top:140px; left:20px; width:160px;">
+              <div class="fp-name">Medical Ward</div>
+              <div class="fp-occ">61%</div>
+              <div style="color:var(--text-faint)">42/69 beds</div>
+            </div>
+            <div class="fp-dept ok" style="top:140px; left:200px; width:180px;">
+              <div class="fp-name">Pediatric</div>
+              <div class="fp-occ">48%</div>
+              <div style="color:var(--text-faint)">12/25 beds</div>
+            </div>
+            <div class="fp-dept warn" style="top:140px; left:400px; width:160px;">
+              <div class="fp-name">Emergency Dept.</div>
+              <div class="fp-occ">88%</div>
+              <div style="color:var(--text-faint)">22/25 bays</div>
+            </div>
+            <div class="fp-dept ok" style="top:260px; left:20px; width:220px;">
+              <div class="fp-name">Operating Rooms</div>
+              <div class="fp-occ">4/6 active</div>
+            </div>
+            <div class="fp-dept ok" style="top:260px; left:260px; width:300px;">
+              <div class="fp-name">Support — Lab / Radiology / Pharmacy</div>
+              <div style="color:var(--text-faint); margin-top:4px;">Radiology queue: 3 · Lab TAT: 22min</div>
+            </div>
+          </div>
+
+          <div class="timeline-scrub" style="margin:0 16px 16px;">
+            <button class="play-btn"><svg viewBox="0 0 24 24" width="13" height="13" fill="currentColor"><path d="M6 4l14 8-14 8V4z"/></svg></button>
+            <span class="timestamp" style="font-size:11px; color:var(--text-faint); white-space:nowrap;">Tue 08:00</span>
+            <div class="timeline-track">
+              <div class="timeline-fill" style="width:68%"></div>
+              <div class="timeline-marker" style="left:34%" title="Diversion event"></div>
+              <div class="timeline-marker" style="left:58%" title="Surge detected"></div>
+            </div>
+            <span class="timestamp" style="font-size:11px; color:var(--text-faint); white-space:nowrap;">Now</span>
+          </div>
+        </div>
+
+        <div class="twin-side">
+          <div class="panel">
+            <div class="panel-head"><div><h3>Fork &amp; Simulate</h3></div></div>
+            <p style="font-size:11.5px; color:var(--text-faint); margin:0 0 10px;">Snapshot current state, apply a hypothetical, run forward.</p>
+            <button class="btn-sm" style="width:100%; margin-bottom:6px;">Fork at 1:30 PM</button>
+            <button class="btn-sm primary" style="width:100%;">Compare Forks (2 active)</button>
+          </div>
+          <div class="panel">
+            <div class="panel-head"><div><h3>Global State</h3></div></div>
+            <table>
+              <tbody>
+                <tr><td>Total census</td><td class="num">163 / 196</td></tr>
+                <tr><td>Staff on duty</td><td class="num">84</td></tr>
+                <tr><td>Active alerts</td><td class="num" style="color:var(--crit)">3</td></tr>
+                <tr><td>Isolation beds free</td><td class="num">4</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </div>
+</div>
+
+<script>
+document.querySelectorAll('.rail-item[data-view]').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('.rail-item[data-view]').forEach(b => b.removeAttribute('aria-current'));
+    btn.setAttribute('aria-current', 'page');
+
+    const view = btn.dataset.view;
+    document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+    const target = document.getElementById('view-' + view);
+    if (target) target.classList.add('active');
+
+    const titles = {
+      dashboard: 'Hospital Operations Dashboard',
+      flow: 'Patient Flow Analytics',
+      predict: 'Predictive Analytics',
+      optimize: 'Resource Optimization',
+      assistant: 'AI Decision Assistant',
+      simulator: 'Scenario Simulator',
+      xai: 'Explainable AI',
+      twin: 'Digital Twin — Building A'
+    };
+    document.getElementById('page-title').textContent = titles[view] || titles.dashboard;
+  });
+});
+
+document.querySelectorAll('.template-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('.template-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+  });
+});
+</script>
