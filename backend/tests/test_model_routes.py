@@ -80,6 +80,7 @@ def dev_model(engine):
         version="1.0.0",
         status="DEVELOPMENT",
         artifact_path="models/icu_transfer_lightgbm_1.0.0.joblib",
+        shap_baseline={"expected_value": 0.2},
         metrics={"auroc": 0.75},
     )
     db.add(entry)
@@ -117,3 +118,43 @@ def test_promote_succeeds_for_ops_manager(client, ops_manager_headers, dev_model
     body = response.json()
     assert body["status"] == "PRODUCTION"
     assert body["promoted_at"] is not None
+
+
+def test_promote_with_malformed_uuid_returns_422(client, ops_manager_headers):
+    response = client.post("/api/v1/models/not-a-uuid/promote", headers=ops_manager_headers)
+    assert response.status_code == 422
+
+
+@pytest.fixture
+def dev_model_missing_shap_baseline(engine):
+    TestSessionLocal = sessionmaker(bind=engine)
+    db = TestSessionLocal()
+    entry = ModelRegistry(
+        model_name="icu_transfer_lightgbm",
+        model_type="CLASSIFICATION",
+        algorithm="LightGBM",
+        version="1.0.1",
+        status="DEVELOPMENT",
+        artifact_path="models/icu_transfer_lightgbm_1.0.1.joblib",
+        shap_baseline=None,
+        metrics={"auroc": 0.75},
+    )
+    db.add(entry)
+    db.commit()
+    db.refresh(entry)
+    entry_id = entry.model_id
+    db.close()
+    yield entry_id
+    db = TestSessionLocal()
+    db.query(ModelRegistry).filter(ModelRegistry.model_id == entry_id).delete()
+    db.commit()
+    db.close()
+
+
+def test_promote_with_null_shap_baseline_returns_422(client, ops_manager_headers, dev_model_missing_shap_baseline):
+    response = client.post(
+        f"/api/v1/models/{dev_model_missing_shap_baseline}/promote", headers=ops_manager_headers
+    )
+    assert response.status_code == 422
+    body = response.json()
+    assert "shap_baseline" in body["detail"]

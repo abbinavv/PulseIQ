@@ -1,3 +1,4 @@
+import uuid
 from datetime import datetime, timezone
 
 from fastapi import APIRouter, Depends, HTTPException, status
@@ -23,13 +24,19 @@ def list_models(
 
 @router.post("/{model_id}/promote", response_model=ModelRegistryEntry)
 def promote_model(
-    model_id: str,
+    model_id: uuid.UUID,
     db: Session = Depends(get_db),
     current_user: User = Depends(require_role(UserRole.OPERATIONS_MANAGER, UserRole.SYSTEM_ADMIN)),
 ) -> ModelRegistryEntry:
     entry = db.query(ModelRegistry).filter(ModelRegistry.model_id == model_id).first()
     if entry is None:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Model not found")
+
+    if entry.shap_baseline is None or not entry.artifact_path:
+        raise HTTPException(
+            status_code=422,
+            detail="Model is missing required fields (shap_baseline, artifact_path) and cannot be promoted to production.",
+        )
 
     previous_production = (
         db.query(ModelRegistry)

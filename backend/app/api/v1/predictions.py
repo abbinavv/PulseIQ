@@ -54,6 +54,9 @@ def predict_los(
     df = pd.DataFrame([df_row])[bundle["feature_columns"]]
     for col in bundle["categorical_columns"]:
         df[col] = df[col].astype("category")
+    numeric_columns = [col for col in bundle["feature_columns"] if col not in bundle["categorical_columns"]]
+    for col in numeric_columns:
+        df[col] = pd.to_numeric(df[col], errors="coerce")
 
     predicted_value = float(bundle["model"].predict(df)[0])
 
@@ -89,6 +92,9 @@ def predict_icu_transfer(
     df = pd.DataFrame([df_row])[bundle["feature_columns"]]
     for col in bundle["categorical_columns"]:
         df[col] = df[col].astype("category")
+    numeric_columns = [col for col in bundle["feature_columns"] if col not in bundle["categorical_columns"]]
+    for col in numeric_columns:
+        df[col] = pd.to_numeric(df[col], errors="coerce")
 
     probability = float(bundle["model"].predict_proba(df)[0][1])
 
