@@ -5,15 +5,22 @@ from app.models.encounter import Encounter
 
 
 def get_dashboard_kpis(db: Session) -> dict:
+    # left_without_being_seen is only populated for ed_overcrowding rows, not
+    # triage_systems rows, so its rate must be computed with its own
+    # WHERE-filtered query — folding that filter into the query below would
+    # silently exclude all triage_systems rows from the other averages too.
+    averages_row = db.query(
+        func.avg(Encounter.wait_triage_minutes),
+        func.avg(Encounter.wait_doctor_minutes),
+        func.avg(Encounter.length_of_stay_hours),
+        func.avg(Encounter.boarding_hours),
+        func.avg(Encounter.doctor_patient_ratio),
+    ).first()
+    avg_wait_triage, avg_wait_doctor, avg_los, avg_boarding, avg_doctor_ratio = averages_row
+
     lwbs_row = db.query(
         func.avg(case((Encounter.left_without_being_seen.is_(True), 1.0), else_=0.0))
     ).filter(Encounter.left_without_being_seen.isnot(None)).scalar()
-
-    avg_wait_triage = db.query(func.avg(Encounter.wait_triage_minutes)).scalar()
-    avg_wait_doctor = db.query(func.avg(Encounter.wait_doctor_minutes)).scalar()
-    avg_los = db.query(func.avg(Encounter.length_of_stay_hours)).scalar()
-    avg_boarding = db.query(func.avg(Encounter.boarding_hours)).scalar()
-    avg_doctor_ratio = db.query(func.avg(Encounter.doctor_patient_ratio)).scalar()
 
     patient_type_rows = (
         db.query(Encounter.patient_type, func.count(Encounter.encounter_id))
