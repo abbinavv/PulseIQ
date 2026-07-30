@@ -33,6 +33,9 @@ def explain_prediction(
     df = pd.DataFrame([input_row])[feature_columns]
     for col in categorical_columns:
         df[col] = df[col].astype("category")
+    numeric_columns = [col for col in feature_columns if col not in categorical_columns]
+    for col in numeric_columns:
+        df[col] = pd.to_numeric(df[col], errors="coerce")
 
     explainer = shap.TreeExplainer(model)
     shap_values = explainer.shap_values(df)
@@ -55,4 +58,8 @@ def explain_prediction(
         )
 
     contributions.sort(key=lambda c: abs(c["shap_value"]), reverse=True)
-    return {"top_features": contributions[:5]}
+    return {
+        "top_features": contributions[:5],
+        "base_value": shap_baseline,
+        "method": "SHAP (TreeExplainer)",
+    }

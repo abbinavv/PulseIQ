@@ -21,6 +21,8 @@ class FeatureContribution(BaseModel):
 
 class Explanation(BaseModel):
     top_features: list[FeatureContribution]
+    base_value: float
+    method: str
 
 
 class LOSPredictionValue(BaseModel):

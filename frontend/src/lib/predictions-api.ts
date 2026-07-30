@@ -18,6 +18,8 @@ export interface FeatureContribution {
 
 export interface Explanation {
   top_features: FeatureContribution[];
+  base_value: number;
+  method: string;
 }
 
 export interface LOSPredictionResponse {
