@@ -1,6 +1,16 @@
 import { redirect } from "next/navigation";
 
 import { LogoutButton } from "@/components/logout-button";
+import { KPICard } from "@/components/dashboard/kpi-card";
+import { PatientTypeRadarChart } from "@/components/dashboard/patient-type-radar-chart";
+import { WaitTimeHistogram } from "@/components/dashboard/wait-time-histogram";
+import { TriageCategoryChart } from "@/components/dashboard/triage-category-chart";
+import {
+  fetchDashboardKPIs,
+  fetchPatientTypeRadar,
+  fetchTimePattern,
+  fetchWaitTimeDistribution,
+} from "@/lib/analytics-api";
 
 interface CurrentUser {
   user_id: string;
@@ -26,12 +36,22 @@ async function getCurrentUser(): Promise<CurrentUser | null> {
   return response.json();
 }
 
+function formatNumber(value: number | null, unit: string): string {
+  return value !== null ? `${value.toFixed(1)} ${unit}` : "";
+}
+
 export default async function DashboardPage() {
   const user = await getCurrentUser();
-
   if (!user) {
     redirect("/login");
   }
+
+  const [kpis, radar, waitDistribution, triagePattern] = await Promise.all([
+    fetchDashboardKPIs(),
+    fetchPatientTypeRadar(),
+    fetchWaitTimeDistribution(),
+    fetchTimePattern(),
+  ]);
 
   return (
     <div className="p-8">
@@ -39,13 +59,35 @@ export default async function DashboardPage() {
         <h1 className="text-2xl font-bold">Hospital Operations Dashboard</h1>
         <LogoutButton />
       </div>
-      <p className="mt-4 text-muted-foreground">
-        Signed in as <strong>{user.full_name}</strong> ({user.email}) — role:{" "}
-        <code>{user.role}</code>
-      </p>
       <p className="mt-2 text-sm text-muted-foreground">
-        This is the Phase 1 placeholder. Module 1&apos;s real KPI dashboard arrives in Phase 2.
+        Signed in as <strong>{user.full_name}</strong> — role: <code>{user.role}</code>
       </p>
+
+      <div className="mt-6 grid grid-cols-2 gap-4 md:grid-cols-4">
+        <KPICard label="Avg Triage Wait" value={formatNumber(kpis?.avg_wait_triage_minutes ?? null, "min")} unavailable={!kpis || kpis.avg_wait_triage_minutes === null} />
+        <KPICard label="Avg Doctor Wait" value={formatNumber(kpis?.avg_wait_doctor_minutes ?? null, "min")} unavailable={!kpis || kpis.avg_wait_doctor_minutes === null} />
+        <KPICard label="Avg Length of Stay" value={formatNumber(kpis?.avg_length_of_stay_hours ?? null, "hrs")} unavailable={!kpis || kpis.avg_length_of_stay_hours === null} />
+        <KPICard label="Avg Boarding Time" value={formatNumber(kpis?.avg_boarding_hours ?? null, "hrs")} unavailable={!kpis || kpis.avg_boarding_hours === null} />
+        <KPICard label="Left Without Being Seen" value={kpis?.lwbs_rate !== null && kpis?.lwbs_rate !== undefined ? `${(kpis.lwbs_rate * 100).toFixed(1)}%` : ""} unavailable={!kpis || kpis.lwbs_rate === null} />
+        <KPICard label="Doctor Utilization" value={formatNumber(kpis?.avg_doctor_patient_ratio ?? null, "ratio")} unavailable={!kpis || kpis.avg_doctor_patient_ratio === null} />
+        <KPICard label="Bed Occupancy" value="" unavailable />
+        <KPICard label="30-Day Readmission" value="" unavailable />
+      </div>
+
+      <div className="mt-6 grid grid-cols-1 gap-6 lg:grid-cols-2">
+        <div>
+          <h2 className="mb-2 text-lg font-semibold">Encounters by Patient Type</h2>
+          {radar && radar.length > 0 ? <PatientTypeRadarChart data={radar} /> : <p className="text-sm text-muted-foreground">No data available</p>}
+        </div>
+        <div>
+          <h2 className="mb-2 text-lg font-semibold">Wait Time Distribution</h2>
+          {waitDistribution && waitDistribution.length > 0 ? <WaitTimeHistogram data={waitDistribution} /> : <p className="text-sm text-muted-foreground">No data available</p>}
+        </div>
+        <div className="lg:col-span-2">
+          <h2 className="mb-2 text-lg font-semibold">Encounters by Triage Category</h2>
+          {triagePattern && triagePattern.length > 0 ? <TriageCategoryChart data={triagePattern} /> : <p className="text-sm text-muted-foreground">No data available</p>}
+        </div>
+      </div>
     </div>
   );
 }
