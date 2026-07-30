@@ -1,5 +1,7 @@
 import { redirect } from "next/navigation";
 
+import { LogoutButton } from "@/components/logout-button";
+
 interface CurrentUser {
   user_id: string;
   email: string;
@@ -33,7 +35,10 @@ export default async function DashboardPage() {
 
   return (
     <div className="p-8">
-      <h1 className="text-2xl font-bold">Hospital Operations Dashboard</h1>
+      <div className="flex items-start justify-between">
+        <h1 className="text-2xl font-bold">Hospital Operations Dashboard</h1>
+        <LogoutButton />
+      </div>
       <p className="mt-4 text-muted-foreground">
         Signed in as <strong>{user.full_name}</strong> ({user.email}) — role:{" "}
         <code>{user.role}</code>
