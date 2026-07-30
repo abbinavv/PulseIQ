@@ -39,7 +39,13 @@ def predict_los(
     current_user: User = Depends(get_current_user),
 ) -> LOSPredictionResponse:
     entry = _get_production_model(db, "los_prediction_lightgbm")
-    bundle = load_model_bundle(entry.artifact_path)
+    try:
+        bundle = load_model_bundle(entry.artifact_path)
+    except RuntimeError as exc:
+        raise HTTPException(
+            status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+            detail=f"Model artifact storage unavailable: {exc}",
+        ) from exc
 
     input_row = payload.model_dump()
     df_row = {col: input_row.get(col) for col in bundle["feature_columns"]}
@@ -68,7 +74,13 @@ def predict_icu_transfer(
     current_user: User = Depends(get_current_user),
 ) -> ICUTransferPredictionResponse:
     entry = _get_production_model(db, "icu_transfer_lightgbm")
-    bundle = load_model_bundle(entry.artifact_path)
+    try:
+        bundle = load_model_bundle(entry.artifact_path)
+    except RuntimeError as exc:
+        raise HTTPException(
+            status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+            detail=f"Model artifact storage unavailable: {exc}",
+        ) from exc
 
     input_row = payload.model_dump()
     df_row = {col: input_row.get(col) for col in bundle["feature_columns"]}

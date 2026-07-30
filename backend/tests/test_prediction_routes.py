@@ -153,3 +153,49 @@ def test_predict_los_returns_404_when_no_production_model(client, auth_headers):
     }
     response = client.post("/api/v1/predictions/los", json=payload, headers=auth_headers)
     assert response.status_code == 404
+
+
+@pytest.fixture
+def production_los_model_with_unreachable_storage(engine, monkeypatch):
+    def fake_load_model_bundle(artifact_path):
+        raise RuntimeError("R2 credentials are not configured. Set R2_ACCESS_KEY_ID, R2_SECRET_ACCESS_KEY, and R2_BUCKET_NAME.")
+
+    monkeypatch.setattr("app.api.v1.predictions.load_model_bundle", fake_load_model_bundle)
+
+    TestSessionLocal = sessionmaker(bind=engine)
+    db = TestSessionLocal()
+    entry = ModelRegistry(
+        model_name="los_prediction_lightgbm",
+        model_type="REGRESSION",
+        algorithm="LightGBM",
+        version="1.0.0",
+        status="PRODUCTION",
+        artifact_path="models/los_prediction_lightgbm_1.0.0.joblib",
+        shap_baseline={"expected_value": 5.0},
+        metrics={"r2": 0.5, "mae": 2.0},
+    )
+    db.add(entry)
+    db.commit()
+    db.refresh(entry)
+    entry_id = entry.model_id
+    db.close()
+    yield entry_id
+
+    db = TestSessionLocal()
+    db.query(ModelRegistry).filter(ModelRegistry.model_id == entry_id).delete()
+    db.commit()
+    db.close()
+
+
+def test_predict_los_returns_503_when_model_storage_unavailable(
+    client, auth_headers, production_los_model_with_unreachable_storage
+):
+    payload = {
+        "age": 40, "gender": "male", "patient_type": None, "arrival_mode": "walk-in",
+        "triage_category": "non-urgent", "wait_triage_minutes": 5, "wait_doctor_minutes": 20,
+        "source_dataset": "ed_overcrowding",
+    }
+    response = client.post("/api/v1/predictions/los", json=payload, headers=auth_headers)
+    assert response.status_code == 503
+    body = response.json()
+    assert "R2 credentials are not configured" in body["detail"]
