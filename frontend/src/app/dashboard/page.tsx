@@ -1,4 +1,5 @@
 import { redirect } from "next/navigation";
+import Link from "next/link";
 
 import { LogoutButton } from "@/components/logout-button";
 import { KPICard } from "@/components/dashboard/kpi-card";
@@ -57,7 +58,12 @@ export default async function DashboardPage() {
     <div className="p-8">
       <div className="flex items-start justify-between">
         <h1 className="text-2xl font-bold">Hospital Operations Dashboard</h1>
-        <LogoutButton />
+        <div className="flex items-center gap-4">
+          <Link href="/patient-flow" className="text-sm text-muted-foreground underline-offset-4 hover:underline">
+            Patient Flow Analytics
+          </Link>
+          <LogoutButton />
+        </div>
       </div>
       <p className="mt-2 text-sm text-muted-foreground">
         Signed in as <strong>{user.full_name}</strong> — role: <code>{user.role}</code>
@@ -69,7 +75,7 @@ export default async function DashboardPage() {
         <KPICard label="Avg Length of Stay" value={formatNumber(kpis?.avg_length_of_stay_hours ?? null, "hrs")} unavailable={!kpis || kpis.avg_length_of_stay_hours === null} />
         <KPICard label="Avg Boarding Time" value={formatNumber(kpis?.avg_boarding_hours ?? null, "hrs")} unavailable={!kpis || kpis.avg_boarding_hours === null} />
         <KPICard label="Left Without Being Seen" value={kpis?.lwbs_rate !== null && kpis?.lwbs_rate !== undefined ? `${(kpis.lwbs_rate * 100).toFixed(1)}%` : ""} unavailable={!kpis || kpis.lwbs_rate === null} />
-        <KPICard label="Doctor Utilization" value={formatNumber(kpis?.avg_doctor_patient_ratio ?? null, "ratio")} unavailable={!kpis || kpis.avg_doctor_patient_ratio === null} />
+        <KPICard label="Avg Patients per Doctor" value={formatNumber(kpis?.avg_doctor_patient_ratio ?? null, "patients")} unavailable={!kpis || kpis.avg_doctor_patient_ratio === null} />
         <KPICard label="Bed Occupancy" value="" unavailable />
         <KPICard label="30-Day Readmission" value="" unavailable />
       </div>
