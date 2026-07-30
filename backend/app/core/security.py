@@ -8,6 +8,9 @@ from app.core.config import settings
 
 _ALGORITHM = "HS256"
 
+# Using bcrypt directly instead of passlib.CryptContext due to passlib being unmaintained since 2020
+# with a known incompatibility with bcrypt>=4.1 (passlib/bcrypt backend detection failures)
+
 
 def hash_password(plain: str) -> str:
     return bcrypt.hashpw(plain.encode(), bcrypt.gensalt()).decode()
