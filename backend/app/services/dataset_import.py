@@ -52,6 +52,15 @@ def map_triage_systems_row(row: dict) -> tuple[dict, dict]:
 
 
 def _import_source(db: Session, source_dataset: str, dataset_name: str, mapper) -> int:
+    # NOTE: this idempotency check only looks at whether ANY rows exist for
+    # this source_dataset. If a previous run crashed partway through (e.g.
+    # after importing 4,000 of 10,000 rows), the except block below deletes
+    # those partial rows and re-raises so a re-run starts clean rather than
+    # silently treating a truncated import as "done". If partial rows are
+    # ever left behind despite that safeguard (e.g. the process is killed
+    # with SIGKILL before the except block can run), they must be deleted
+    # manually before re-running the import, since this check cannot tell
+    # a truncated import apart from a complete one.
     existing_count = (
         db.query(Encounter).filter(Encounter.source_dataset == source_dataset).count()
     )
@@ -60,23 +69,45 @@ def _import_source(db: Session, source_dataset: str, dataset_name: str, mapper) 
 
     from datasets import load_dataset
 
-    hf_dataset = load_dataset(dataset_name, split="train")
+    try:
+        hf_dataset = load_dataset(dataset_name, split="train")
+    except Exception as exc:
+        print(f"ERROR: failed to load dataset '{dataset_name}' from HuggingFace: {exc}")
+        raise
 
     imported = 0
-    for row in hf_dataset:
-        patient_fields, encounter_fields = mapper(row)
-        patient = Patient(**patient_fields)
-        db.add(patient)
-        db.flush()
+    patient_ids: list = []
+    try:
+        for row in hf_dataset:
+            patient_fields, encounter_fields = mapper(row)
+            patient = Patient(**patient_fields)
+            db.add(patient)
+            db.flush()
+            patient_ids.append(patient.patient_id)
 
-        encounter = Encounter(patient_id=patient.patient_id, **encounter_fields)
-        db.add(encounter)
-        imported += 1
+            encounter = Encounter(patient_id=patient.patient_id, **encounter_fields)
+            db.add(encounter)
+            imported += 1
 
-        if imported % 1000 == 0:
-            db.commit()
+            if imported % 1000 == 0:
+                db.commit()
 
-    db.commit()
+        db.commit()
+    except Exception:
+        # Roll back any uncommitted rows from this batch, then explicitly
+        # delete rows already committed for this source_dataset (both the
+        # encounters and the patients created alongside them) so a re-run
+        # starts from a clean slate instead of resuming on top of a
+        # truncated import.
+        db.rollback()
+        db.query(Encounter).filter(Encounter.source_dataset == source_dataset).delete()
+        if patient_ids:
+            db.query(Patient).filter(Patient.patient_id.in_(patient_ids)).delete(
+                synchronize_session=False
+            )
+        db.commit()
+        raise
+
     return imported
 
 
