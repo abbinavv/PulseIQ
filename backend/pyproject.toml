@@ -1,9 +1,9 @@
 [project]
 name = "backend"
 version = "0.1.0"
-description = "Add your description here"
+description = "PulseIQ backend API"
 authors = [
-    { name = "Abhinav Raj", email = "abhinavraj00001@gmail.com" }
+    { name = "Abhinav Raj", email = "abhinavraj000001@gmail.com" }
 ]
 requires-python = ">=3.12"
 dependencies = [
