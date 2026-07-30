@@ -1,14 +1,28 @@
 import uuid
+from datetime import datetime, timedelta, timezone
 
 import pytest
+from jose import jwt
 from sqlalchemy import create_engine
 from sqlalchemy.orm import Session
 from testcontainers.postgres import PostgresContainer
 
+from app.core.config import settings
 from app.core.security import create_refresh_token, decode_token, hash_password
 from app.db.base import Base
 from app.models.user import User, UserRole
 from app.services.auth_service import authenticate_user, issue_tokens_for_user, refresh_access_token
+
+
+def _make_token(sub: str, token_type: str) -> str:
+    now = datetime.now(timezone.utc)
+    payload = {
+        "sub": sub,
+        "type": token_type,
+        "iat": int(now.timestamp()),
+        "exp": int((now + timedelta(minutes=15)).timestamp()),
+    }
+    return jwt.encode(payload, settings.jwt_secret_key, algorithm="HS256")
 
 
 @pytest.fixture(scope="module")
@@ -100,3 +114,26 @@ def test_refresh_access_token_rejects_token_for_nonexistent_user(db_session):
 
     with pytest.raises(ValueError):
         refresh_access_token(db_session, fake_refresh)
+
+
+def test_refresh_access_token_rejects_non_uuid_sub(db_session):
+    malformed_refresh = _make_token("not-a-uuid", "refresh")
+
+    with pytest.raises(ValueError):
+        refresh_access_token(db_session, malformed_refresh)
+
+
+def test_authenticate_user_writes_login_failed_audit_log_on_wrong_password(db_session, test_user):
+    from app.models.audit_log import AuditLog
+
+    result = authenticate_user(db_session, "ops@hospital.org", "wrong-password", ip_address="10.0.0.1")
+    assert result is None
+
+    log = (
+        db_session.query(AuditLog)
+        .filter(AuditLog.user_id == test_user.user_id, AuditLog.action == "login_failed")
+        .order_by(AuditLog.created_at.desc())
+        .first()
+    )
+    assert log is not None
+    assert log.ip_address == "10.0.0.1"

@@ -32,7 +32,12 @@ def get_current_user(
     if payload.get("type") != "access":
         raise unauthorized
 
-    user = db.query(User).filter(User.user_id == uuid.UUID(payload["sub"])).first()
+    try:
+        user_id = uuid.UUID(payload["sub"])
+    except (KeyError, ValueError, TypeError, AttributeError) as exc:
+        raise unauthorized from exc
+
+    user = db.query(User).filter(User.user_id == user_id).first()
     if user is None or not user.is_active:
         raise unauthorized
     return user

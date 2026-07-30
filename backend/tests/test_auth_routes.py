@@ -1,15 +1,30 @@
+from datetime import datetime, timedelta, timezone
+
 import pytest
 from fastapi.testclient import TestClient
+from jose import jwt
 from sqlalchemy import create_engine
 from sqlalchemy.orm import Session, sessionmaker
 from testcontainers.postgres import PostgresContainer
 
+from app.core.config import settings
 from app.core.security import hash_password
 from app.db.base import Base
 from app.db.session import get_db
 from app.main import app
 from app.models.audit_log import AuditLog
 from app.models.user import User, UserRole
+
+
+def _make_token(sub: str, token_type: str) -> str:
+    now = datetime.now(timezone.utc)
+    payload = {
+        "sub": sub,
+        "type": token_type,
+        "iat": int(now.timestamp()),
+        "exp": int((now + timedelta(minutes=15)).timestamp()),
+    }
+    return jwt.encode(payload, settings.jwt_secret_key, algorithm="HS256")
 
 
 @pytest.fixture(scope="module")
@@ -112,4 +127,18 @@ def test_refresh_with_valid_refresh_token_returns_new_pair(client, seeded_user):
 
 def test_refresh_with_garbage_token_returns_401(client):
     response = client.post("/api/v1/auth/refresh", json={"refresh_token": "not-a-token"})
+    assert response.status_code == 401
+
+
+def test_me_with_non_uuid_sub_returns_401_not_500(client):
+    token = _make_token("not-a-uuid", "access")
+    response = client.get(
+        "/api/v1/auth/me", headers={"Authorization": f"Bearer {token}"}
+    )
+    assert response.status_code == 401
+
+
+def test_refresh_with_non_uuid_sub_returns_401_not_500(client):
+    token = _make_token("not-a-uuid", "refresh")
+    response = client.post("/api/v1/auth/refresh", json={"refresh_token": token})
     assert response.status_code == 401

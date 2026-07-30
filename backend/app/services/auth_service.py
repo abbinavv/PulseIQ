@@ -1,3 +1,6 @@
+import uuid
+
+from jose import JWTError
 from sqlalchemy.orm import Session
 
 from app.core.security import (
@@ -11,11 +14,19 @@ from app.models.user import User
 from app.schemas.auth import TokenResponse
 
 
-def authenticate_user(db: Session, email: str, password: str) -> User | None:
+def authenticate_user(
+    db: Session, email: str, password: str, ip_address: str | None = None
+) -> User | None:
     user = db.query(User).filter(User.email == email, User.is_active.is_(True)).first()
-    if user is None:
-        return None
-    if not verify_password(password, user.hashed_password):
+    if user is None or not verify_password(password, user.hashed_password):
+        db.add(
+            AuditLog(
+                user_id=user.user_id if user is not None else None,
+                action="login_failed",
+                ip_address=ip_address,
+            )
+        )
+        db.commit()
         return None
     return user
 
@@ -41,13 +52,18 @@ def issue_tokens_for_user(db: Session, user: User, ip_address: str | None) -> To
 def refresh_access_token(db: Session, refresh_token: str) -> TokenResponse:
     try:
         payload = decode_token(refresh_token)
-    except Exception as exc:
+    except JWTError as exc:
         raise ValueError("Invalid or expired refresh token") from exc
 
     if payload.get("type") != "refresh":
         raise ValueError("Token is not a refresh token")
 
-    user = db.query(User).filter(User.user_id == payload["sub"], User.is_active.is_(True)).first()
+    try:
+        user_id = uuid.UUID(payload["sub"])
+    except (KeyError, ValueError, TypeError, AttributeError) as exc:
+        raise ValueError("Invalid or expired refresh token") from exc
+
+    user = db.query(User).filter(User.user_id == user_id, User.is_active.is_(True)).first()
     if user is None:
         raise ValueError("User not found or inactive")
 
