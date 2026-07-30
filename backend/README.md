@@ -4,6 +4,13 @@
 
 - Docker running (Postgres + Redis via `docker compose up -d` from the repo root)
 - [uv](https://docs.astral.sh/uv/) installed
+- **On macOS only:** LightGBM requires the OpenMP runtime, which isn't bundled. Install it before `uv sync` / before running `model_training.py`:
+
+  ```
+  brew install libomp
+  ```
+
+  Without this, `import lightgbm` (used by `app/services/model_training.py`) fails with `OSError: ... Library not loaded: @rpath/libomp.dylib`.
 
 ## Setup
 

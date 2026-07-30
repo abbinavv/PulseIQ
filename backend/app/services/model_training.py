@@ -1,5 +1,4 @@
 import uuid
-from datetime import datetime, timezone
 
 import lightgbm as lgb
 import pandas as pd
