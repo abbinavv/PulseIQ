@@ -62,6 +62,12 @@ export default async function DashboardPage() {
           <Link href="/patient-flow" className="text-sm text-muted-foreground underline-offset-4 hover:underline">
             Patient Flow Analytics
           </Link>
+          <Link href="/predictions/length-of-stay" className="text-sm text-muted-foreground underline-offset-4 hover:underline">
+            LOS Prediction
+          </Link>
+          <Link href="/predictions/icu-transfer" className="text-sm text-muted-foreground underline-offset-4 hover:underline">
+            ICU Transfer Prediction
+          </Link>
           <LogoutButton />
         </div>
       </div>
